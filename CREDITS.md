@@ -1,2 +1,2 @@
 Modèles 3D : Poly Haven (CC0) ; « Car Concept » et « GlamVelvetSofa » du projet glTF Sample Assets de Khronos (CC BY 4.0), couleurs modifiées ; BarramundiFish (CC0).
-Connexion entre joueurs : PeerJS (MIT). QR code : qrcode-generator (MIT).
+Connexion entre joueurs : relais MQTT publics. QR code : qrcode-generator (MIT).
