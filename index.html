@@ -370,7 +370,7 @@ function onRoom(ch){
     const h=lobby.peers().find(x=>hostPeer?x.peer===hostPeer:x.presence.h===1&&x.kind==='viewer');
     if(h){hostPeer=h.peer;clearTimeout(offs.t);
       if([...ch.joined,...ch.updated].some(x=>x.peer===h.peer))take(clean(h.presence.s))}
-    else if(hostPeer&&ch.left.some(x=>x.peer===hostPeer)){offs.t=setTimeout(()=>home('L\'hôte a quitté la partie.'),6000)}
+    else if(hostPeer&&ch.left.some(x=>x.peer===hostPeer)){offs.t=setTimeout(()=>{const c=$('code').textContent.toLowerCase();home();viaLien(c);enter(c,false)},4000)}
   }
   if(S.ph==='lobby')drawLobby();
 }
@@ -390,19 +390,23 @@ function take(s){
 function leave(){
   offs.forEach(f=>f());clearTimeout(offs.t);offs=[];lobby?.leave().catch(()=>{});lobby=null;mode='';hostPeer='';sig='';bots=0;paused=false;
 }
-let entree=false;
-async function enter(code,asHost){
-  if(!room||entree||lobby)return;entree=true;
+let essai=0,annule=null;
+async function enter(code,asHost,n=0){
+  if(!room)return;const moi=++essai;if(lobby)leave();annule?.();
   save('villa20nom',myName());$('err').textContent=asHost?'Connexion…':'On te fait entrer dans la partie…';$('create').disabled=$('join').disabled=true;
   try{
-    const L=await room.join(code,asHost);
+    const L=await room.join(code,asHost);if(moi!==essai){L.leave().catch(()=>{});return}
+    if(asHost)save('villa20code',code);
     lobby=L;mode=asHost?'host':'join';S={ph:'lobby'};keyOf={};
     if(asHost)send();else await L.presence({n:myName(),k:key});
     offs.push(L.onPeers(onRoom,()=>home('Connexion perdue. Réessaie.')));
-    if(!asHost)offs.t=setTimeout(()=>{if(!hostPeer)home('Aucune partie avec ce code. Vérifie-le avec l\'hôte.')},8000);
+    if(!asHost)offs.t=setTimeout(()=>{if(!hostPeer)enter(code,false)},8000);
     $('code').textContent=code.toUpperCase();if(asHost)invite();$('err').textContent='';$('nom').value=$('pseudo').value;$('inv').hidden=!asHost;show();drawLobby();
-  }catch(x){home('Impossible de rejoindre : '+(x?.message||'réessaie dans un instant.'))}
-  entree=false;$('create').disabled=$('join').disabled=!room;
+  }catch(x){if(moi!==essai)return;
+    // après un rechargement, le code met quelques secondes à se libérer
+    if(asHost&&/déjà pris/.test(x?.message)){setTimeout(()=>moi===essai&&enter(n<5?code:hasard(),true,n+1),1500);return}
+    home((asHost?'Impossible de créer la partie : ':'Impossible de rejoindre : ')+(x?.message||'réessaie dans un instant.'))}
+  $('create').disabled=$('join').disabled=!room;
 }
 function hostStart(){
   const L=people(),h=L.filter(x=>x.sameTab),o=L.filter(x=>!x.sameTab).sort((a,b)=>a.peer<b.peer?-1:1);
@@ -441,8 +445,8 @@ function netJoin(code,host){return new Promise((ok,no)=>{
     presence:async o=>{mineP={...mineP,...o};P[self]=mk(self,mineP);if(host)pub();else if(to?.open)to.send({p:mineP});fire({updated:[P[self]]})},
     kick:id=>{const c=conns[id];if(!host||!c)return;if(c.open)c.send({out:1});setTimeout(()=>{if(conns[id]===c)drop(id)},300)},
     leave:async()=>{removeEventListener('pagehide',part);document.removeEventListener('visibilitychange',vis);clearInterval(beat);cb=null;setTimeout(()=>peer.destroy(),200);for(const c of Object.values(conns))c.close();to?.close()}};
-  const fail=t=>{if(!done){done=true;clearInterval(beat);peer.destroy();no(new Error(t))}};
-  const timer=setTimeout(()=>fail(host?'pas de réponse. Vérifie ta connexion.':'partie introuvable. Vérifie le code, et que l\'hôte a le jeu ouvert à l\'écran.'),host?15000:60000);
+  const fail=t=>{if(!done){done=true;clearTimeout(timer);clearInterval(beat);document.removeEventListener('visibilitychange',vis);peer.destroy();no(new Error(t))}};
+  const timer=setTimeout(()=>fail(host?'pas de réponse. Vérifie ta connexion.':'partie introuvable. Vérifie le code, et que l\'hôte a le jeu ouvert à l\'écran.'),host?20000:900000);annule=()=>fail('');let rates=0;
   const ready=()=>{if(done)return;done=true;clearTimeout(timer);P[self]=mk(self,mineP);ok(api)};
   peer.on('open',id=>{if(self)return;self=id;
     if(host)return ready();
@@ -450,7 +454,9 @@ function netJoin(code,host){return new Promise((ok,no)=>{
   });
   function joindre(){
     if(done||peer.destroyed)return;
-    to=peer.connect(ID,{reliable:true});if(!to)return;
+    const c=to=peer.connect(ID,{reliable:true});if(!c)return;
+    // la liaison ne s'ouvre pas : on recommence
+    setTimeout(()=>{if(done||to!==c||c.open)return;c.close();if(++rates>1)$('err').textContent='Connexion difficile. Si ça dure, passe du Wi-Fi à la 4G (ou l\'inverse) et garde les deux jeux ouverts.';joindre()},12000);
     to.on('open',ready);
     to.on('data',d=>{if(d?.out)return home('L\'hôte t\'a retiré de la partie.');if(!d||!Array.isArray(d.all))return;alive.h=Date.now();const now={},j=[],u=[];
       for(const e of d.all.slice(0,12)){const[i,pr]=e;if(typeof i!=='string'||i===self||!pr||typeof pr!=='object')continue;now[i]=1;const had=P[i];const same=had&&JSON.stringify(had.presence)===JSON.stringify(pr);if(!same){P[i]=mk(i,pr);(had?u:j).push(P[i])}}
@@ -465,12 +471,12 @@ function netJoin(code,host){return new Promise((ok,no)=>{
     c.on('close',()=>drop(c.peer));
   });
   peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch{}},1000)});
-  peer.on('error',x=>!host&&x.type==='peer-unavailable'?(done||($('err').textContent='On cherche la partie… Dis à l\'hôte de garder le jeu ouvert à l\'écran.',setTimeout(joindre,2500))):fail(x.type==='unavailable-id'?'ce code est déjà pris, réessaie.':'connexion impossible, réessaie.'));
+  peer.on('error',x=>!host&&x.type==='peer-unavailable'?(done||($('err').textContent='On attend l\'hôte… Tu entres tout seul dès qu\'il crée la partie.',setTimeout(joindre,2000))):fail(x.type==='unavailable-id'?'ce code est déjà pris, réessaie.':'connexion impossible, réessaie.'));
   // retour sur la page après être allé envoyer le lien : on se reconnecte
   let parti=0;const vis=()=>{if(document.hidden){parti=Date.now();return}if(!host||peer.destroyed||!parti)return;for(const i in conns)alive[i]=Date.now();if(peer.disconnected||Date.now()-parti>4000){try{if(!peer.disconnected)peer.disconnect();else peer.reconnect()}catch{}}parti=0};
   document.addEventListener('visibilitychange',vis);
   // page fermée ou rechargée : l'invité disparaît tout de suite de la salle
-  const part=()=>{if(!host)peer.destroy()};addEventListener('pagehide',part);
+  const part=()=>peer.destroy();addEventListener('pagehide',part);
   // battement de cœur : repère les téléphones partis
   beat=setInterval(()=>{const t=Date.now();if(host){pub();for(const i in conns)if(t-alive[i]>12000)drop(i)}else{if(to?.open)to.send({ping:1});if(alive.h&&t-alive.h>12000&&P[ID])drop(ID)}},3000);
 })}
@@ -525,7 +531,10 @@ $('copy').onclick=()=>{
 };
 const montre=()=>{$('url').classList.remove('cache');$('voir').hidden=true};
 $('voir').onclick=()=>{montre();choisir()};
-$('create').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz';enter(Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),true)};
+const hasard=()=>{const A='abcdefghjkmnpqrstuvwxyz';return Array.from({length:4},()=>A[Math.random()*A.length|0]).join('')};
+// même code à chaque partie : le lien déjà envoyé aux potes reste bon
+const monCode=()=>{const c=load('villa20code','');return /^[a-z]{4}$/.test(c)?c:hasard()};
+$('create').onclick=()=>enter(monCode(),true);
 const joinIt=()=>{const v=$('codein').value.toLowerCase().replace(/[^a-z]/g,'');if(v.length!==4){$('err').textContent='Le code fait 4 lettres.';return}enter(v,false)};
 $('join').onclick=joinIt;$('codein').onkeydown=x=>{if(x.key==='Enter'&&room)joinIt()};
 $('less').onclick=()=>{bots=Math.max(0,bots-1);send();drawLobby()};
@@ -561,9 +570,10 @@ $('create').disabled=$('join').disabled=!room;$('err').textContent=room?'':'Le j
 const lien=/^#([a-z]{4})$/i.exec(location.hash);const viaLien=c=>{$('codein').value=c.toUpperCase();$('setup').classList.add('invite');$('join').textContent='Rejoindre la partie';$('titreligne').textContent='On t\'attend dans la partie !'};
 // lien d'invitation : on entre tout de suite, le pseudo se change dans la salle
 const auto=c=>{viaLien(c);if(!$('pseudo').value.trim())$('pseudo').value='Pote '+(10+Math.random()*90|0);if(room)enter(c.toLowerCase(),false)};
-if(lien)auto(lien[1]);
-addEventListener('hashchange',()=>{const x=/^#([a-z]{4})$/i.exec(location.hash);if(x&&S.ph==='setup')auto(x[1])});
-$('autre').onclick=()=>{$('setup').classList.remove('invite');$('codein').value='';$('join').textContent='Rejoindre';$('titreligne').textContent='Avec tes potes, chacun son téléphone';try{history.replaceState(null,'',location.pathname)}catch{}};
+if(lien){if(lien[1].toLowerCase()===load('villa20code',''))history.replaceState(null,'',location.pathname);else auto(lien[1])}
+addEventListener('hashchange',()=>{const x=/^#([a-z]{4})$/i.exec(location.hash);if(x){if(lobby)home();auto(x[1])}});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+$('autre').onclick=()=>{++essai;annule?.();$('create').disabled=$('join').disabled=!room;$('err').textContent='';$('setup').classList.remove('invite');$('codein').value='';$('join').textContent='Rejoindre';$('titreligne').textContent='Avec tes potes, chacun son téléphone';try{history.replaceState(null,'',location.pathname)}catch{}};
 }
 </script>
 </body>
