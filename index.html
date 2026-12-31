@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La maison à 20 dollars</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Maison 20 $"><meta property="og:title" content="La maison à 20 $"><meta property="og:description" content="20 $ chacun, 20 objets de luxe aux enchères. Qui aura la plus belle maison ?">
+<title>La maison à 20 dollars</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Maison 20 $"><meta property="og:image" content="https://josiafabien-sketch.github.io/maison-20-dollars/apercu.jpg"><meta property="og:url" content="https://josiafabien-sketch.github.io/maison-20-dollars/"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="La maison à 20 $"><meta property="og:description" content="20 $ chacun, 20 objets de luxe aux enchères. Qui aura la plus belle maison ?">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d0f14"><meta name="description" content="Jeu d'enchères en français pour 2 à 6 joueurs, en ligne avec un code à 4 lettres ou sur le même écran, avec robots. Chacun a 20 $ et une villa vide avec pelouse. 20 objets de luxe tirés parmi 60 passent un par un à partir de 0 $ ; celui qui remporte l'enchère voit l'objet s'installer dans sa villa. À la fin on vote pour la plus belle maison. Style jeu télé jaune et rouge, inspiré du défi TikTok des 20 dollars.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -22,6 +22,9 @@ main{max-width:1080px;margin:auto;padding:14px 16px 32px}
 svg{display:block;width:100%;height:auto}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#autre{display:none}.invite #hero,.invite #create,.invite #codein,.invite .box+.box{display:none}.invite #autre{display:block}.invite .two{grid-template-columns:1fr}.invite #join{background:var(--rouge);min-height:60px;font:400 24px "Lilita One",Impact,sans-serif}
+.btn{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#1fa855;color:#fff;text-decoration:none}
+#qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#qr{background:#fff;border-radius:10px;overflow:hidden}#qr svg{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -40,16 +43,19 @@ svg{display:block;width:100%;height:auto}
 #codein{text-transform:uppercase;text-align:center;letter-spacing:.2em}
 #err{color:#ff8a9a;min-height:1.4em}
 #hero{border:2px solid var(--trait);border-radius:20px;overflow:hidden}
+#autre{display:none}.invite #hero,.invite #create,.invite #codein,.invite .box+.box{display:none}.invite #autre{display:block}.invite .two{grid-template-columns:1fr}.invite #join{background:var(--rouge);min-height:60px;font:400 24px "Lilita One",Impact,sans-serif}
+.btn{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#1fa855;color:#fff;text-decoration:none}
+#qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#qr{background:#fff;border-radius:10px;overflow:hidden}#qr svg{display:block;width:100%;height:auto}
 </style>
 <section id="setup">
   <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 0 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et dès que tout le monde est à 0 $, on vote pour la plus belle maison.</p></div>
   <div id="hero"></div>
   <div class="box">
-    <h2>Avec tes potes, chacun son téléphone</h2>
+    <h2 id="titreligne">Avec tes potes, chacun son téléphone</h2>
     <label for="pseudo">Ton pseudo<input id="pseudo" maxlength="14" autocomplete="off" placeholder="Joueur"></label>
     <button class="go" id="create" disabled>Créer une partie</button>
     <div class="two"><input id="codein" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie" placeholder="Code"><button id="join" disabled>Rejoindre</button></div>
-    <p id="err" role="status"></p>
+    <p id="err" role="status"></p><button id="autre">Jouer autrement</button>
   </div>
   <div class="box">
     <h2>Tous sur le même écran</h2>
@@ -67,7 +73,7 @@ svg{display:block;width:100%;height:auto}
 </style>
 <section id="lobby" hidden>
   <h1>Salle d'attente</h1>
-  <div class="box"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button id="share">Envoyer le lien à tes potes</button></div>
+  <div class="box"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
   <div class="box"><ul id="list"></ul><div id="botrow"><span>Robots en plus</span><span><button id="less" aria-label="Un robot en moins">−</button> <span id="nb">0</span> <button id="more" aria-label="Un robot en plus">+</button></span></div></div>
   <button class="go" id="go">Lancer</button>
   <p id="lwait">L'hôte va lancer la partie. 6 joueurs maximum.</p>
@@ -126,7 +132,7 @@ svg{display:block;width:100%;height:auto}
   <div class="two"><button class="go" id="again">Rejouer</button><button id="change">Changer les joueurs</button></div>
 </section>
 </main>
-<script src="peerjs.min.js"></script>
+<script src="peerjs.min.js"></script><script src="qrcode.js"></script>
 <script>
 const OBJ=[["Piscine chauffée", 10, 35.694, 30.926, 26.944, 25.833, 475], ["Lagon privé", 10, 36.528, 32.87, 25.694, 23.796, 466], ["Terrain de basket", 9, 10.069, 7.315, 33.681, 29.444, 368], ["Court de tennis", 9, 10.0, 7.5, 34.306, 29.907, 368], ["Hélicoptère privé", 10, 54.583, 8.889, 27.847, 25.556, 358], ["Terrain de padel", 9, 52.5, 8.148, 33.333, 27.778, 350], ["Jacuzzi lumineux", 9, 12.431, 33.889, 24.444, 18.981, 472], ["Salon autour du feu", 8, 15.972, 33.981, 22.431, 18.426, 474], ["Bar d'été", 9, 61.944, 23.704, 23.75, 21.296, 458], ["Salon de jardin design", 8, 61.111, 23.056, 27.847, 31.111, 456], ["Cinéma plein air", 10, 42.917, 6.759, 16.181, 22.963, 292], ["Galion de pirate", 9, 41.736, 5.0, 14.167, 23.241, 292], ["Supercar rouge", 10, 19.097, 64.074, 24.792, 35.926, 957], ["Supercar noire et or", 10, 19.792, 64.167, 24.097, 35.833, 957], ["Supercar bleue", 10, 30.625, 63.981, 15.139, 27.593, 962], ["Supercar en or", 10, 19.792, 64.074, 25.0, 35.926, 962], ["Fontaine en marbre", 9, 58.264, 66.389, 35.278, 33.611, 986], ["Baleine en bronze", 8, 58.611, 60.185, 34.028, 39.815, 971], ["Cheval cabré géant", 9, 71.736, 53.056, 28.264, 40.463, 885], ["Lion géant", 8, 71.944, 61.111, 28.056, 26.852, 887], ["Olivier centenaire", 8, 0.0, 58.241, 24.306, 41.481, 923], ["Bonsaï géant", 8, 0.0, 58.981, 24.375, 37.5, 946], ["Jardin de palmiers", 9, 5.0, 7.037, 89.375, 44.167, 518], ["Guirlandes lumineuses", 8, 22.153, 12.5, 54.792, 41.111, 495], ["Lions d'entrée", 8, 39.653, 60.833, 32.431, 28.333, 822], ["Lampadaires anciens", 8, 41.181, 60.741, 30.903, 38.611, 1029], ["Portail royal", 9, 3.958, 80.093, 50.069, 19.907, 1079], ["Mur en pierre éclairé", 7, 57.361, 82.87, 42.639, 17.13, 1063], ["Toit solaire", 8, 51.667, 41.296, 38.403, 31.574, 615], ["Cheminée en pierre", 7, 57.361, 41.481, 19.306, 25.185, 564], ["Échecs géants", 8, 43.542, 28.241, 11.319, 7.222, 368], ["Table de ping-pong", 7, 43.264, 27.315, 11.111, 7.778, 366], ["Pyramide de lingots", 10, 43.542, 25.833, 10.139, 20.093, 321], ["Coffre au trésor", 10, 39.583, 9.63, 17.5, 20.278, 321], ["Piano à queue", 9, 3.472, 48.333, 27.569, 33.333, 727], ["Billard de luxe", 9, 1.458, 37.685, 31.389, 44.907, 719], ["Buste géant en marbre", 7, 68.611, 44.722, 22.917, 27.222, 658], null, ["Sauna en bois", 8, 5.903, 36.111, 25.139, 29.815, 598], ["Lit de jardin", 8, 4.514, 33.241, 26.806, 33.056, 606]];
 const IMG={"base": "img/base.webp", "s0": "img/s0.webp", "s1": "img/s1.webp", "s2": "img/s2.webp", "s3": "img/s3.webp", "s4": "img/s4.webp", "s5": "img/s5.webp", "s6": "img/s6.webp", "s7": "img/s7.webp", "s8": "img/s8.webp", "s9": "img/s9.webp", "s10": "img/s10.webp", "s11": "img/s11.webp", "s12": "img/s12.webp", "s13": "img/s13.webp", "s14": "img/s14.webp", "s15": "img/s15.webp", "s16": "img/s16.webp", "s17": "img/s17.webp", "s18": "img/s18.webp", "s19": "img/s19.webp", "s20": "img/s20.webp", "s21": "img/s21.webp", "s22": "img/s22.webp", "s23": "img/s23.webp", "s24": "img/s24.webp", "s25": "img/s25.webp", "s26": "img/s26.webp", "s27": "img/s27.webp", "s28": "img/s28.webp", "s29": "img/s29.webp", "s30": "img/s30.webp", "s31": "img/s31.webp", "s32": "img/s32.webp", "s33": "img/s33.webp", "s34": "img/s34.webp", "s35": "img/s35.webp", "s36": "img/s36.webp", "s38": "img/s38.webp", "s39": "img/s39.webp", "c0": "img/c0.webp", "c1": "img/c1.webp", "c2": "img/c2.webp", "c3": "img/c3.webp", "c4": "img/c4.webp", "c5": "img/c5.webp", "c6": "img/c6.webp", "c7": "img/c7.webp", "c8": "img/c8.webp", "c9": "img/c9.webp", "c10": "img/c10.webp", "c11": "img/c11.webp", "c12": "img/c12.webp", "c13": "img/c13.webp", "c14": "img/c14.webp", "c15": "img/c15.webp", "c16": "img/c16.webp", "c17": "img/c17.webp", "c18": "img/c18.webp", "c19": "img/c19.webp", "c20": "img/c20.webp", "c21": "img/c21.webp", "c22": "img/c22.webp", "c23": "img/c23.webp", "c24": "img/c24.webp", "c25": "img/c25.webp", "c26": "img/c26.webp", "c27": "img/c27.webp", "c28": "img/c28.webp", "c29": "img/c29.webp", "c30": "img/c30.webp", "c31": "img/c31.webp", "c32": "img/c32.webp", "c33": "img/c33.webp", "c34": "img/c34.webp", "c35": "img/c35.webp", "c36": "img/c36.webp", "c38": "img/c38.webp", "c39": "img/c39.webp"};
@@ -335,7 +341,7 @@ async function enter(code,asHost){
     if(asHost)send();else await L.presence({n:myName(),k:key});
     offs.push(L.onPeers(onRoom,()=>home('Connexion perdue. Réessaie.')));
     if(!asHost)offs.t=setTimeout(()=>{if(!hostPeer)home('Aucune partie avec ce code. Vérifie-le avec l\'hôte.')},8000);
-    $('code').textContent=code.toUpperCase();try{history.replaceState(null,'','#'+code)}catch{};$('err').textContent='';show();drawLobby();
+    $('code').textContent=code.toUpperCase();if(asHost)invite();$('err').textContent='';show();drawLobby();
   }catch(x){home('Impossible de rejoindre : '+(x?.message||'réessaie dans un instant.'))}
   $('create').disabled=$('join').disabled=!room;
 }
@@ -370,20 +376,24 @@ function netJoin(code,host){return new Promise((ok,no)=>{
   const drop=id=>{const x=P[id];if(!x||id===self)return;delete P[id];conns[id]?.close();delete conns[id];fire({left:[x]});if(host)pub()};
   const api={peers:()=>Object.values(P),onPeers:f=>{cb=f;fire({joined:Object.values(P)});return()=>{cb=null}},
     presence:async o=>{mineP={...mineP,...o};P[self]=mk(self,mineP);if(host)pub();else if(to?.open)to.send({p:mineP});fire({updated:[P[self]]})},
-    leave:async()=>{clearInterval(beat);cb=null;setTimeout(()=>peer.destroy(),200);for(const c of Object.values(conns))c.close();to?.close()}};
+    leave:async()=>{document.removeEventListener('visibilitychange',vis);clearInterval(beat);cb=null;setTimeout(()=>peer.destroy(),200);for(const c of Object.values(conns))c.close();to?.close()}};
   const fail=t=>{if(!done){done=true;clearInterval(beat);peer.destroy();no(new Error(t))}};
-  const timer=setTimeout(()=>fail('pas de réponse. Vérifie le code et ta connexion.'),15000);
+  const timer=setTimeout(()=>fail(host?'pas de réponse. Vérifie ta connexion.':'partie introuvable. Vérifie le code, et que l\'hôte a le jeu ouvert à l\'écran.'),host?15000:60000);
   const ready=()=>{if(done)return;done=true;clearTimeout(timer);P[self]=mk(self,mineP);ok(api)};
   peer.on('open',id=>{if(self)return;self=id;
     if(host)return ready();
-    to=peer.connect(ID,{reliable:true});
+    joindre();
+  });
+  function joindre(){
+    if(done||peer.destroyed)return;
+    to=peer.connect(ID,{reliable:true});if(!to)return;
     to.on('open',ready);
     to.on('data',d=>{if(!d||!Array.isArray(d.all))return;alive.h=Date.now();const now={},j=[],u=[];
       for(const e of d.all.slice(0,12)){const[i,pr]=e;if(typeof i!=='string'||i===self||!pr||typeof pr!=='object')continue;now[i]=1;const had=P[i];const same=had&&JSON.stringify(had.presence)===JSON.stringify(pr);if(!same){P[i]=mk(i,pr);(had?u:j).push(P[i])}}
       const g=Object.keys(P).filter(i=>i!==self&&!now[i]).map(i=>{const x=P[i];delete P[i];return x});
       if(j.length||u.length||g.length)fire({joined:j,updated:u,left:g})});
     to.on('close',()=>{if(P[ID])drop(ID)});
-  });
+  }
   if(host)peer.on('connection',c=>{
     if(Object.keys(conns).length>11){c.close();return}
     c.on('open',()=>{conns[c.peer]=c;alive[c.peer]=Date.now();pub()});
@@ -391,7 +401,10 @@ function netJoin(code,host){return new Promise((ok,no)=>{
     c.on('close',()=>drop(c.peer));
   });
   peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch{}},1000)});
-  peer.on('error',x=>fail(x.type==='peer-unavailable'?'aucune partie avec ce code.':x.type==='unavailable-id'?'ce code est déjà pris, réessaie.':'connexion impossible, réessaie.'));
+  peer.on('error',x=>!host&&x.type==='peer-unavailable'?(done||($('err').textContent='On cherche la partie… Dis à l\'hôte de garder le jeu ouvert à l\'écran.',setTimeout(joindre,2500))):fail(x.type==='unavailable-id'?'ce code est déjà pris, réessaie.':'connexion impossible, réessaie.'));
+  // retour sur la page après être allé envoyer le lien : on se reconnecte
+  let parti=0;const vis=()=>{if(document.hidden){parti=Date.now();return}if(!host||peer.destroyed||!parti)return;for(const i in conns)alive[i]=Date.now();if(peer.disconnected||Date.now()-parti>4000){try{if(!peer.disconnected)peer.disconnect();else peer.reconnect()}catch{}}parti=0};
+  document.addEventListener('visibilitychange',vis);
   // battement de cœur : repère les téléphones partis
   beat=setInterval(()=>{const t=Date.now();if(host){pub();for(const i in conns)if(t-alive[i]>12000)drop(i)}else{if(to?.open)to.send({ping:1});if(alive.h&&t-alive.h>12000&&P[ID])drop(ID)}},3000);
 })}
@@ -421,7 +434,14 @@ $('start').onclick=()=>{read();localStart()};
 $('again').onclick=()=>mode==='host'?hostStart():localStart();
 $('change').onclick=()=>home();
 $('quit').onclick=()=>home();
-$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+$('code').textContent.toLowerCase(),t={title:'La maison à 20 $',text:'Rejoins ma partie, code '+$('code').textContent,url};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(url);$('share').textContent='Lien copié'}}catch{}};
+const lienJeu=()=>(location.protocol==='file:'?'https://josiafabien-sketch.github.io/maison-20-dollars/':location.href.split(/[?#]/)[0])+'#'+$('code').textContent.toLowerCase();
+const texte=()=>'Rejoins ma partie de La maison à 20 $ ! Touche le lien, mets ton pseudo et c\'est parti :';
+function invite(){
+  const u=lienJeu();$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
+  try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch{$('qrbox').hidden=true}
+}
+$('share').onclick=()=>{navigator.share({title:'La maison à 20 $',text:texte(),url:lienJeu()}).catch(()=>{})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lienJeu());$('copy').textContent='Lien copié !'}catch{$('copy').textContent='Copie impossible, utilise le code'}};
 $('create').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz';enter(Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),true)};
 const joinIt=()=>{const v=$('codein').value.toLowerCase().replace(/[^a-z]/g,'');if(v.length!==4){$('err').textContent='Le code fait 4 lettres.';return}enter(v,false)};
 $('join').onclick=joinIt;$('codein').onkeydown=x=>{if(x.key==='Enter'&&room)joinIt()};
@@ -443,7 +463,10 @@ $('hero').innerHTML=scene(Array.from({length:20},(_,s)=>[OBJ[s*2+HERO[s]]?s*2+HE
 rows();show();
 room=window.Peer?{join:netJoin}:null;
 $('create').disabled=$('join').disabled=!room;$('err').textContent=room?'':'Le jeu en ligne n\'a pas chargé. Recharge la page avec internet.';
-const lien=/^#([a-z]{4})$/i.exec(location.hash);if(lien)$('codein').value=lien[1].toUpperCase();
+const lien=/^#([a-z]{4})$/i.exec(location.hash);const viaLien=c=>{$('codein').value=c.toUpperCase();$('setup').classList.add('invite');$('join').textContent='Rejoindre la partie';$('titreligne').textContent='On t\'attend dans la partie !'};
+if(lien)viaLien(lien[1]);
+addEventListener('hashchange',()=>{const x=/^#([a-z]{4})$/i.exec(location.hash);if(x&&S.ph==='setup')viaLien(x[1])});
+$('autre').onclick=()=>{$('setup').classList.remove('invite');$('codein').value='';$('join').textContent='Rejoindre';$('titreligne').textContent='Avec tes potes, chacun son téléphone';try{history.replaceState(null,'',location.pathname)}catch{}};
 }
 </script>
 </body>
