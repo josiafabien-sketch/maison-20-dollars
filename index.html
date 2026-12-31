@@ -24,6 +24,7 @@ svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #autre{display:none}.invite #hero,.invite #create,.invite #codein,.invite .box+.box{display:none}.invite #autre{display:block}.invite .two{grid-template-columns:1fr}.invite #join{background:var(--rouge);min-height:60px;font:400 24px "Lilita One",Impact,sans-serif}
 .btn{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#1fa855;color:#fff;text-decoration:none}
+#url{width:100%;font-size:16px;-webkit-user-select:all;user-select:all}
 #qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#qr{background:#fff;border-radius:10px;overflow:hidden}#qr svg{display:block;width:100%;height:auto}
 </style>
 </head>
@@ -73,7 +74,7 @@ svg{display:block;width:100%;height:auto}
 </style>
 <section id="lobby" hidden>
   <h1>Salle d'attente</h1>
-  <div class="box"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
+  <div class="box"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><input id="url" readonly aria-label="Lien de la partie"><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
   <div class="box"><ul id="list"></ul><div id="botrow"><span>Robots en plus</span><span><button id="less" aria-label="Un robot en moins">−</button> <span id="nb">0</span> <button id="more" aria-label="Un robot en plus">+</button></span></div></div>
   <button class="go" id="go">Lancer</button>
   <p id="lwait">L'hôte va lancer la partie. 6 joueurs maximum.</p>
@@ -437,11 +438,20 @@ $('quit').onclick=()=>home();
 const lienJeu=()=>(location.protocol==='file:'?'https://josiafabien-sketch.github.io/maison-20-dollars/':location.href.split(/[?#]/)[0])+'#'+$('code').textContent.toLowerCase();
 const texte=()=>'Rejoins ma partie de La maison à 20 $ ! Touche le lien, mets ton pseudo et c\'est parti :';
 function invite(){
-  const u=lienJeu();$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
+  const u=lienJeu();$('url').value=u;$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
   try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch{$('qrbox').hidden=true}
 }
 $('share').onclick=()=>{navigator.share({title:'La maison à 20 $',text:texte(),url:lienJeu()}).catch(()=>{})};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lienJeu());$('copy').textContent='Lien copié !'}catch{$('copy').textContent='Copie impossible, utilise le code'}};
+const choisir=()=>{const f=$('url');f.focus({preventScroll:true});f.select();f.setSelectionRange(0,999)};
+$('url').onclick=choisir;
+$('copy').onclick=()=>{
+  // méthode compatible partout d'abord, dans le geste même
+  let ok=false;choisir();try{ok=document.execCommand('copy')}catch{}
+  const fini=()=>{$('url').blur();$('copy').textContent='Lien copié !'};
+  if(ok)return fini();
+  const rate=()=>{choisir();$('copy').textContent='Appuie longtemps sur le lien'};
+  try{navigator.clipboard.writeText($('url').value).then(fini,rate)}catch{rate()}
+};
 $('create').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz';enter(Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),true)};
 const joinIt=()=>{const v=$('codein').value.toLowerCase().replace(/[^a-z]/g,'');if(v.length!==4){$('err').textContent='Le code fait 4 lettres.';return}enter(v,false)};
 $('join').onclick=joinIt;$('codein').onkeydown=x=>{if(x.key==='Enter'&&room)joinIt()};
