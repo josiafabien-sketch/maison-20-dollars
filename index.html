@@ -51,6 +51,7 @@ svg{display:block;width:100%;height:auto}
 </style>
 <section id="setup">
   <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 1 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et dès que tout le monde est à 0 $, on vote pour la plus belle maison.</p></div>
+  <button class="zik">Couper la musique</button>
   <div id="hero"></div>
   <div class="box">
     <h2 id="titreligne">Avec tes potes, chacun son téléphone</h2>
@@ -80,6 +81,7 @@ svg{display:block;width:100%;height:auto}
   <div class="box"><ul id="list"></ul><div id="botrow"><span>Robots en plus</span><span><button id="less" aria-label="Un robot en moins">−</button> <span id="nb">0</span> <button id="more" aria-label="Un robot en plus">+</button></span></div></div>
   <button class="go" id="go">Lancer</button>
   <p id="lwait">L'hôte va lancer la partie. 6 joueurs maximum.</p>
+  <button class="zik">Couper la musique</button>
   <button id="quit">Quitter</button>
 </section>
 
@@ -109,6 +111,9 @@ svg{display:block;width:100%;height:auto}
 .h .big{color:var(--vert);text-shadow:0 2px 0 #000;font-size:24px;white-space:nowrap}
 .b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
 .b button{min-height:52px;padding:0;font:400 20px "Lilita One",Impact,sans-serif;color:#fff}
+.b .z{grid-column:1/-1;min-height:44px;background:transparent;font-size:17px}
+#mine .b .z{min-height:46px;font-size:19px}
+.p.parti .sc{opacity:.45}.p.parti .h b::after{content:' · passe';font-weight:600}
 #mine{position:sticky;bottom:8px;margin-top:12px;background:var(--carte);border:2px solid var(--trait);border-radius:18px}
 #mine{box-shadow:0 0 0 6px var(--fond)}#mine .h{color:var(--ink)}
 #mine .b button{min-height:64px;font-size:26px}
@@ -137,14 +142,20 @@ svg{display:block;width:100%;height:auto}
 </main>
 <script src="peerjs.min.js"></script><script src="qrcode.js"></script>
 <script>
-const OBJ=[["Piscine chauffée", 10, 35.694, 30.926, 26.944, 25.833, 475], ["Lagon privé", 10, 36.528, 32.87, 25.694, 23.796, 466], ["Terrain de basket", 9, 10.069, 7.315, 33.681, 29.444, 368], ["Court de tennis", 9, 10.0, 7.5, 34.306, 29.907, 368], ["Hélicoptère privé", 10, 54.583, 8.889, 27.847, 25.556, 358], ["Terrain de padel", 9, 52.5, 8.148, 33.333, 27.778, 350], ["Jacuzzi lumineux", 9, 12.431, 33.889, 24.444, 18.981, 472], ["Salon autour du feu", 8, 15.972, 33.981, 22.431, 18.426, 474], ["Bar d'été", 9, 61.944, 23.704, 23.75, 21.296, 458], ["Salon de jardin design", 8, 61.111, 23.056, 27.847, 31.111, 456], ["Cinéma plein air", 10, 42.917, 6.759, 16.181, 22.963, 292], ["Galion de pirate", 9, 41.736, 5.0, 14.167, 23.241, 292], ["Supercar rouge", 10, 19.097, 64.074, 24.792, 35.926, 957], ["Supercar noire et or", 10, 19.792, 64.167, 24.097, 35.833, 957], ["Supercar bleue", 10, 30.625, 63.981, 15.139, 27.593, 962], ["Supercar en or", 10, 19.792, 64.074, 25.0, 35.926, 962], ["Fontaine en marbre", 9, 58.264, 66.389, 35.278, 33.611, 986], ["Baleine en bronze", 8, 58.611, 60.185, 34.028, 39.815, 971], ["Cheval cabré géant", 9, 71.736, 53.056, 28.264, 40.463, 885], ["Lion géant", 8, 71.944, 61.111, 28.056, 26.852, 887], ["Olivier centenaire", 8, 0.0, 58.241, 24.306, 41.481, 923], ["Bonsaï géant", 8, 0.0, 58.981, 24.375, 37.5, 946], ["Jardin de palmiers", 9, 5.0, 7.037, 89.375, 44.167, 518], ["Guirlandes lumineuses", 8, 22.153, 12.5, 54.792, 41.111, 495], ["Lions d'entrée", 8, 39.653, 60.833, 32.431, 28.333, 822], ["Lampadaires anciens", 8, 41.181, 60.741, 30.903, 38.611, 1029], ["Portail royal", 9, 3.958, 80.093, 50.069, 19.907, 1079], ["Mur en pierre éclairé", 7, 57.361, 82.87, 42.639, 17.13, 1063], ["Toit solaire", 8, 51.667, 41.296, 38.403, 31.574, 615], ["Cheminée en pierre", 7, 57.361, 41.481, 19.306, 25.185, 564], ["Échecs géants", 8, 43.542, 28.241, 11.319, 7.222, 368], ["Table de ping-pong", 7, 43.264, 27.315, 11.111, 7.778, 366], ["Pyramide de lingots", 10, 43.542, 25.833, 10.139, 20.093, 321], ["Coffre au trésor", 10, 39.583, 9.63, 17.5, 20.278, 321], ["Piano à queue", 9, 3.472, 48.333, 27.569, 33.333, 727], ["Billard de luxe", 9, 1.458, 37.685, 31.389, 44.907, 719], ["Buste géant en marbre", 7, 68.611, 44.722, 22.917, 27.222, 658], null, ["Sauna en bois", 8, 5.903, 36.111, 25.139, 29.815, 598], ["Lit de jardin", 8, 4.514, 33.241, 26.806, 33.056, 606]];
+const OBJ=[["Piscine chauffée", 10, 35.694, 30.926, 26.944, 25.833, 475], ["Lagon privé", 10, 36.528, 32.87, 25.694, 23.796, 466], ["Terrain de basket", 9, 10.069, 7.315, 33.681, 29.444, 368], ["Court de tennis", 9, 10.0, 7.5, 34.306, 29.907, 368], ["Hélicoptère privé", 10, 54.583, 8.889, 27.847, 25.556, 358], ["Terrain de padel", 9, 52.5, 8.148, 33.333, 27.778, 350], ["Jacuzzi lumineux", 9, 12.431, 33.889, 24.444, 18.981, 472], ["Salon autour du feu", 8, 15.972, 33.981, 22.431, 18.426, 474], ["Bar d'été", 9, 61.944, 23.704, 23.75, 21.296, 458], ["Salon de jardin design", 8, 61.111, 23.056, 27.847, 31.111, 456], ["Cinéma plein air", 10, 42.917, 6.759, 16.181, 22.963, 292], ["Galion de pirate", 9, 41.736, 5.0, 14.167, 23.241, 292], ["Supercar rouge", 10, 19.097, 64.074, 24.792, 35.926, 957], ["Supercar noire et or", 10, 19.792, 64.167, 24.097, 35.833, 957], ["Supercar bleue", 10, 30.625, 63.981, 15.139, 27.593, 962], ["Supercar en or", 10, 19.792, 64.074, 25.0, 35.926, 962], ["Fontaine en marbre", 9, 58.264, 66.389, 35.278, 33.611, 986], ["Baleine en bronze", 8, 58.611, 60.185, 34.028, 39.815, 971], ["Cheval cabré géant", 9, 71.736, 53.056, 28.264, 40.463, 885], ["Lion géant", 8, 71.944, 61.111, 28.056, 26.852, 887], ["Olivier centenaire", 8, 0.0, 58.241, 24.306, 41.481, 923], ["Bonsaï géant", 8, 0.0, 58.981, 24.375, 37.5, 946], ["Jardin de palmiers", 9, 5.0, 7.037, 89.375, 44.167, 518], ["Guirlandes lumineuses", 8, 22.153, 12.5, 54.792, 41.111, 495], ["Lions d'entrée", 8, 39.653, 60.833, 32.431, 28.333, 822], ["Lampadaires anciens", 8, 41.181, 60.741, 30.903, 38.611, 1029], ["Portail royal", 9, 3.958, 80.093, 50.069, 19.907, 1079], ["Mur en pierre éclairé", 7, 57.361, 82.87, 42.639, 17.13, 1063], ["Toit solaire", 8, 51.667, 41.296, 38.403, 31.574, 615], ["Cheminée en pierre", 7, 57.361, 41.481, 19.306, 25.185, 564], ["Échecs géants", 8, 43.542, 28.241, 11.319, 7.222, 368], ["Table de ping-pong", 7, 43.264, 27.315, 11.111, 7.778, 366], ["Pyramide de lingots", 10, 43.542, 25.833, 10.139, 20.093, 321], ["Coffre au trésor", 10, 39.583, 9.63, 17.5, 20.278, 321], ["Piano à queue", 9, 3.472, 48.333, 27.569, 33.333, 727], ["Billard de luxe", 9, 1.458, 37.685, 31.389, 44.907, 719], ["Buste géant en marbre", 7, 68.611, 44.722, 22.917, 27.222, 658], null, ["Sauna en bois", 8, 5.903, 36.111, 25.139, 29.815, 598], ["Lit de jardin", 8, 4.514, 33.241, 26.806, 33.056, 606]],GLOW=[null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],PATHS={};
 const IMG={"base": "img/base.webp", "s0": "img/s0.webp", "s1": "img/s1.webp", "s2": "img/s2.webp", "s3": "img/s3.webp", "s4": "img/s4.webp", "s5": "img/s5.webp", "s6": "img/s6.webp", "s7": "img/s7.webp", "s8": "img/s8.webp", "s9": "img/s9.webp", "s10": "img/s10.webp", "s11": "img/s11.webp", "s12": "img/s12.webp", "s13": "img/s13.webp", "s14": "img/s14.webp", "s15": "img/s15.webp", "s16": "img/s16.webp", "s17": "img/s17.webp", "s18": "img/s18.webp", "s19": "img/s19.webp", "s20": "img/s20.webp", "s21": "img/s21.webp", "s22": "img/s22.webp", "s23": "img/s23.webp", "s24": "img/s24.webp", "s25": "img/s25.webp", "s26": "img/s26.webp", "s27": "img/s27.webp", "s28": "img/s28.webp", "s29": "img/s29.webp", "s30": "img/s30.webp", "s31": "img/s31.webp", "s32": "img/s32.webp", "s33": "img/s33.webp", "s34": "img/s34.webp", "s35": "img/s35.webp", "s36": "img/s36.webp", "s38": "img/s38.webp", "s39": "img/s39.webp", "c0": "img/c0.webp", "c1": "img/c1.webp", "c2": "img/c2.webp", "c3": "img/c3.webp", "c4": "img/c4.webp", "c5": "img/c5.webp", "c6": "img/c6.webp", "c7": "img/c7.webp", "c8": "img/c8.webp", "c9": "img/c9.webp", "c10": "img/c10.webp", "c11": "img/c11.webp", "c12": "img/c12.webp", "c13": "img/c13.webp", "c14": "img/c14.webp", "c15": "img/c15.webp", "c16": "img/c16.webp", "c17": "img/c17.webp", "c18": "img/c18.webp", "c19": "img/c19.webp", "c20": "img/c20.webp", "c21": "img/c21.webp", "c22": "img/c22.webp", "c23": "img/c23.webp", "c24": "img/c24.webp", "c25": "img/c25.webp", "c26": "img/c26.webp", "c27": "img/c27.webp", "c28": "img/c28.webp", "c29": "img/c29.webp", "c30": "img/c30.webp", "c31": "img/c31.webp", "c32": "img/c32.webp", "c33": "img/c33.webp", "c34": "img/c34.webp", "c35": "img/c35.webp", "c36": "img/c36.webp", "c38": "img/c38.webp", "c39": "img/c39.webp"};
 {
 const $=i=>document.getElementById(i);
 // OBJ : [nom, cote, x, y, largeur, hauteur en %, ordre de profondeur] ; images dans img/
 const obj=q=>OBJ[q];
 const SRC=(k)=>IMG[k];
-const scene=(it,fresh)=>`<div class="scene" role="img" aria-label="Maison avec ${it.length} objets"><img src="${SRC('base')}" alt="">${[...it].sort((a,b)=>OBJ[a[0]][6]-OBJ[b[0]][6]).map(([q])=>{const o=OBJ[q];return`<img src="${SRC('s'+q)}" alt="" style="left:${o[2]}%;top:${o[3]}%;width:${o[4]}%;height:${o[5]}%"${q===fresh?' class="drop"':''}>`}).join('')}</div>`;
+// allées de marbre : [emplacements reliés, emplacement qui doit manquer]
+const ALLEES={'0-3':[[0,3]],'0-4':[[0,4]],'0-15':[[0,15]],'15-16':[[15,16]],'16-5':[[16,5]],'3-1':[[3,1]],'4-2':[[4,2]],'3-19':[[3,19]],'19-17':[[19,17]],'1-15':[[1,15]],'2-15':[[2,15]],'8':[[8]],'8-9':[[8,9]],'3-4':[[3,4],0],'15-5':[[15,5],16]};
+const relie=it=>{const a=new Set(it.map(([q])=>q>>1));return Object.keys(ALLEES).filter(k=>PATHS[k]&&ALLEES[k][0].every(s=>a.has(s))&&!a.has(ALLEES[k][1]))};
+const scene=(it,fresh)=>{
+  const pose=(k,b,n)=>`<img src="${SRC(k)}" alt="" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"${n?' class="drop"':''}>`,tri=[...it].sort((a,b)=>OBJ[a[0]][6]-OBJ[b[0]][6]);
+  const avant=new Set(relie(it.filter(([q])=>q!==fresh)));
+  return`<div class="scene" role="img" aria-label="Maison avec ${it.length} objets"><img src="${SRC('base')}" alt="">${tri.map(([q])=>GLOW[q]?pose('g'+q,GLOW[q],q===fresh):'').join('')}${relie(it).map(k=>pose('p'+k,PATHS[k],fresh>=0&&!avant.has(k))).join('')}${tri.map(([q])=>pose('s'+q,OBJ[q].slice(2,6),q===fresh)).join('')}</div>`};
 const HERO=[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0];
 const COL=['#2f5bff','#e02468','#0f8f5a','#8b46e0','#c85a00','#0d8597'],KEYS=['a','p','v','n','e','m'],BOTS=['Gégé','Lulu','Momo','Kiki','Titi'];
 const esc=s=>String(s).replace(/[&<>"']/g,x=>`&#${x.charCodeAt(0)};`);
@@ -174,7 +185,7 @@ function souffle(t,v,d,freq){
 function musique(){
   if(!ac)return;
   if(!bus){bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination)}
-  const joue=zik&&!!mode||zik&&S.ph!=='setup';
+  const joue=zik;
   bus.gain.setTargetAtTime(joue?.5:0,ac.currentTime,.25);
   if(!joue||ac.state!=='running')return;
   const D=60/88/2;if(suite<ac.currentTime)suite=ac.currentTime+.08;
@@ -215,17 +226,24 @@ function newGame(P){
 }
 const localStart=()=>newGame(cfg.map(([n,t],i)=>({n,bot:t==='b',col:i,on:t!=='0'})).filter(x=>x.on));
 function openLot(){
-  S.n++;S.k=S.q[S.n];S.price=0;S.lead=-1;S.msg='';S.ph='bid';S.t=S.max=15000;
+  S.n++;S.k=S.q[S.n];S.price=0;S.lead=-1;S.out=S.P.map(()=>0);S.msg='';S.ph='bid';S.t=S.max=15000;
   const left=20-S.n,share=Math.max(1,left/S.P.length);
   S.bots=S.P.map(x=>({max:Math.min(x.m,Math.round(x.m/share*(obj(S.k)[1]/9)*rnd(.3,1.5))),at:rnd(2500,6500)}));
   draw();
 }
 function bid(i,to){
   const x=S.P[i];
-  if(!x||paused||S.ph!=='bid'||S.lead===i||!(to>S.price)||to>x.m)return;
+  if(!x||paused||S.ph!=='bid'||S.lead===i||S.out[i]||!(to>S.price)||to>x.m)return;
   S.price=to;S.lead=i;
-  S.t=S.max=S.P.some((y,j)=>j!==i&&y.m>to)?8000:3000;
+  S.t=S.max=reste()?8000:1500;
   beep(420+to*35);draw();
+}
+// encore quelqu'un pour surenchérir ?
+const reste=()=>S.P.some((y,j)=>j!==S.lead&&!S.out[j]&&y.m>S.price);
+function passer(i){
+  if(!S.P[i]||paused||S.ph!=='bid'||S.lead===i||S.out[i])return;
+  S.out[i]=1;if(!reste())S.t=Math.min(S.t,900);
+  draw();
 }
 function sell(){
   S.ph='sold';
@@ -258,7 +276,7 @@ function tally(){
 
 // ---------- affichage
 const mine=()=>mode?S.P.findIndex(x=>x.id===me):-1;
-const btns=(i,col)=>`<div class="b">${[1,2,5].map(a=>`<button data-p="${i}" data-a="${a}" style="background:${col}">+${a} $</button>`).join('')}</div>`;
+const btns=(i,col)=>`<div class="b">${[1,2,5].map(a=>`<button data-p="${i}" data-a="${a}" style="background:${col}">+${a} $</button>`).join('')}<button class="z" data-z="${i}">Je laisse filer</button></div>`;
 function build(){
   const n=S.P.length,my=mine();
   $('panels').className='n'+n+(mode?' on':'');
@@ -284,10 +302,12 @@ function draw(){
     if($('s'+i).dataset.h!==h){const first=!$('s'+i).dataset.h;$('s'+i).dataset.h=h;$('s'+i).innerHTML=scene(x.it,first?-1:x.it.at(-1)?.[0])}
     document.querySelectorAll(`#game [data-p="${i}"]`).forEach(b=>{
       const a=+b.dataset.a,f=S.lead<0,to=S.price+a;
-      b.textContent=f&&bd?`${a} $`:`+${a} $`;b.disabled=paused||!bd||S.lead===i||to>x.m;
+      b.textContent=f&&bd?`${a} $`:`+${a} $`;b.disabled=paused||!bd||S.lead===i||!!S.out?.[i]||to>x.m;
     });
+    const parti=bd&&!!S.out?.[i];$('p'+i).classList.toggle('parti',parti);
+    document.querySelectorAll(`#game [data-z="${i}"]`).forEach(b=>{b.disabled=paused||!bd||S.lead===i||parti;b.textContent=parti?'Tu as laissé filer':'Je laisse filer'});
   });
-  if(my>=0){$('mm').textContent=S.P[my].m+' $';$('mst').textContent=!bd?'Prochain objet…':S.lead===my?'Tu mènes à '+S.price+' $':S.lead<0?(S.P[my].m>0?'Départ à 1 $':'Tu n\'as plus d\'argent'):S.P[my].m>S.price?'Monte à '+(S.price+1)+' $ ou laisse':'Trop cher pour toi'}
+  if(my>=0){$('mm').textContent=S.P[my].m+' $';$('mst').textContent=!bd?'Prochain objet…':S.out?.[my]?'Tu laisses filer':S.lead===my?'Tu mènes à '+S.price+' $':S.lead<0?(S.P[my].m>0?'Départ à 1 $':'Tu n\'as plus d\'argent'):S.P[my].m>S.price?'Monte à '+(S.price+1)+' $ ou laisse':'Trop cher pour toi'}
 }
 function board(){
   const my=mine(),end=S.ph==='end',voter=mode?my:S.turn,can=!end&&voter>=0&&S.P[voter].v<0;
@@ -308,7 +328,7 @@ const cut=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 const int=(v,a,b)=>Math.min(b,Math.max(a,Math.trunc(Number(v))||0));
 function send(){
   if(!lobby)return;
-  const s=S.ph==='lobby'?{ph:'lobby',bots}:{ph:S.ph,g:S.g,n:S.n,k:S.k,pr:S.price,l:S.lead,ms:S.msg,t:Math.round(S.t),mx:S.max,pa:paused?1:0,j:S.jury||0,P:S.P.map(x=>[x.id||'',x.n,x.bot?1:0,x.col,x.m,S.ph==='vote'?(x.v>=0?0:-1):x.v,x.vt,x.it])};
+  const s=S.ph==='lobby'?{ph:'lobby',bots}:{ph:S.ph,g:S.g,n:S.n,k:S.k,pr:S.price,l:S.lead,o:(S.out||[]).join(''),ms:S.msg,t:Math.round(S.t),mx:S.max,pa:paused?1:0,j:S.jury||0,P:S.P.map(x=>[x.id||'',x.n,x.bot?1:0,x.col,x.m,S.ph==='vote'?(x.v>=0?0:-1):x.v,x.vt,x.it])};
   lobby.presence({h:1,n:myName(),k:key,s}).catch(()=>{});
 }
 function clean(s){
@@ -316,7 +336,7 @@ function clean(s){
   if(s.ph==='lobby')return{ph:'lobby',bots:int(s.bots,0,5)};
   if(!['bid','sold','vote','end'].includes(s.ph)||!Array.isArray(s.P)||s.P.length<2||s.P.length>6)return null;
   const L=s.P.length;
-  return{ph:s.ph,g:int(s.g,0,1e9),n:int(s.n,0,19),k:int(s.k,0,39),price:int(s.pr,0,20),lead:int(s.l,-1,L-1),msg:cut(s.ms,90),t:int(s.t,0,60000),max:int(s.mx,1,60000),pa:!!s.pa,jury:int(s.j,0,3),
+  return{ph:s.ph,g:int(s.g,0,1e9),n:int(s.n,0,19),k:int(s.k,0,39),price:int(s.pr,0,20),lead:int(s.l,-1,L-1),out:Array.from({length:L},(_,i)=>String(s.o||'')[i]==='1'?1:0),msg:cut(s.ms,90),t:int(s.t,0,60000),max:int(s.mx,1,60000),pa:!!s.pa,jury:int(s.j,0,3),
    P:s.P.map(x=>({id:cut(x[0],64),n:cut(x[1],14)||'Joueur',bot:!!x[2],col:int(x[3],0,5),m:int(x[4],0,20),v:int(x[5],-1,5),vt:int(x[6],0,9),it:(Array.isArray(x[7])?x[7]:[]).slice(0,20).map(o=>[int(o?.[0],0,39),int(o?.[1],0,20)])}))};
 }
 const myName=()=>cut($('pseudo').value,14)||'Joueur';
@@ -340,7 +360,7 @@ function onRoom(ch){
         let i=S.P.findIndex(y=>y.id===x.peer);
         if(typeof d.k==='string'){const j=S.P.findIndex(y=>y.gone&&keyOf[y.id]===d.k);if(j>=0){keyOf[x.peer]=d.k;Object.assign(S.P[j],{id:x.peer,bot:false,gone:false});i=j;draw()}}
         if(i<0)continue;
-        const b=d.b;if(b&&b.g===S.g&&b.q>(seen[x.peer]||0)){seen[x.peer]=b.q;if(b.n===S.n&&Number.isInteger(b.to)&&b.to>=0)bid(i,b.to)}
+        const b=d.b;if(b&&b.g===S.g&&b.q>(seen[x.peer]||0)){seen[x.peer]=b.q;if(b.n===S.n){if(b.z)passer(i);else if(Number.isInteger(b.to)&&b.to>0)bid(i,b.to)}}
         const v=d.v;if(v&&v.g===S.g&&Number.isInteger(v.to))vote(i,v.to);
       }
     }
@@ -395,6 +415,10 @@ function act(i,a){
   const to=S.price+a;
   if(mode==='join'){if(S.ph==='bid'&&!paused&&S.lead!==i&&to<=x.m)lobby.presence({b:{g:S.g,n:S.n,to,q:Date.now()*10+(++seq%10)}}).catch(()=>{})}
   else bid(i,to);
+}
+function laisse(i){
+  if(mode==='join'){if(S.ph==='bid'&&!paused&&S.lead!==i)lobby.presence({b:{g:S.g,n:S.n,z:1,q:Date.now()*10+(++seq%10)}}).catch(()=>{})}
+  else passer(i);
 }
 function castVote(to){
   if(mode==='join'){lobby.presence({v:{g:S.g,to}}).catch(()=>{});const i=mine();if(i>=0){S.P[i].v=to;board()}}
@@ -456,9 +480,9 @@ setInterval(()=>{
   if(mode==='join')return;
   if(S.ph==='bid'){
     for(const i of shuf(S.P.map((_,i)=>i))){const b=S.bots[i];
-      if(!S.P[i].bot||S.lead===i)continue;
+      if(!S.P[i].bot||S.lead===i||S.out[i])continue;
       if((b.at-=dt)<=0){b.at=rnd(1500,4800);const to=S.price+1;
-        if(to<=b.max){bid(i,S.lead>=0&&Math.random()<.25&&to<b.max?to+1:to);break}}}
+        if(to<=b.max){bid(i,S.lead>=0&&Math.random()<.25&&to<b.max?to+1:to);break}passer(i);break}}
     if(S.t<=0)sell();
   }else if(S.ph==='sold'){if(S.t<=0)S.n<19&&S.P.some(x=>x.m>0)?openLot():startVote()}
   else if(mode==='host'&&S.t<=0)tally();
@@ -502,15 +526,19 @@ $('less').onclick=()=>{bots=Math.max(0,bots-1);send();drawLobby()};
 $('more').onclick=()=>{bots++;send();drawLobby()};
 $('go').onclick=hostStart;
 $('pause').onclick=()=>{paused=!paused;draw()};
-const boutons=()=>{for(const[i,v]of[['snd',son],['mus',zik]]){$(i).setAttribute('aria-pressed',v);$(i).classList.toggle('off',!v)}};
+const boutons=()=>{for(const b of document.querySelectorAll('.zik'))b.textContent=zik?'Couper la musique':'Remettre la musique';
+  for(const[i,v]of[['snd',son],['mus',zik]]){$(i).setAttribute('aria-pressed',v);$(i).classList.toggle('off',!v)}};
 $('snd').onclick=()=>{son=!son;boutons()};
 $('mus').onclick=()=>{zik=!zik;save('villa20zik',zik);boutons();musique()};
 boutons();
 // iPhone : le son ne démarre que sur un toucher
-addEventListener('pointerup',()=>{audio();musique()});
+const reveil=()=>{audio();musique()};
+for(const t of['pointerup','touchend','click','keydown'])addEventListener(t,reveil,{passive:true});
+audio()?.addEventListener('statechange',musique);musique();   // démarre dès l'arrivée si le navigateur l'autorise
+for(const b of document.querySelectorAll('.zik'))b.onclick=()=>$('mus').click();
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
-$('game').addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled)act(+b.dataset.p,+b.dataset.a)});
-$('game').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&ev.detail===0)act(+b.dataset.p,+b.dataset.a)});
+$('game').addEventListener('pointerdown',ev=>{const z=ev.target.closest('[data-z]');if(z&&!z.disabled)return laisse(+z.dataset.z);const b=ev.target.closest('[data-a]');if(b&&!b.disabled)act(+b.dataset.p,+b.dataset.a)});
+$('game').addEventListener('click',ev=>{if(ev.detail)return;const z=ev.target.closest('[data-z]');if(z)return laisse(+z.dataset.z);const b=ev.target.closest('[data-a]');if(b)act(+b.dataset.p,+b.dataset.a)});
 $('rank').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(b)castVote(+b.dataset.v)});
 addEventListener('keydown',ev=>{
   if(ev.repeat||S.ph!=='bid'||ev.ctrlKey||ev.metaKey)return;
