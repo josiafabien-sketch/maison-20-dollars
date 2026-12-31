@@ -42,7 +42,7 @@ svg{display:block;width:100%;height:auto}
 #hero{border:2px solid var(--trait);border-radius:20px;overflow:hidden}
 </style>
 <section id="setup">
-  <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 0 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et à la fin on vote pour la plus belle maison.</p></div>
+  <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 0 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et dès que tout le monde est à 0 $, on vote pour la plus belle maison.</p></div>
   <div id="hero"></div>
   <div class="box">
     <h2>Avec tes potes, chacun son téléphone</h2>
@@ -79,8 +79,8 @@ svg{display:block;width:100%;height:auto}
 #top h2{font-size:24px}
 #top div{display:flex;gap:8px}
 #stage{background:var(--carte);border:2px solid var(--trait);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-#lot{position:relative;min-height:clamp(190px,34vw,380px);background:#000}
-#lot img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#lot{aspect-ratio:4/3;background:#000}
+#lot img{display:block;width:100%;height:100%;object-fit:contain}
 #lot.pop img{animation:pop .35s}
 @keyframes pop{from{transform:scale(.4) rotate(-4deg);opacity:0}}
 @keyframes drop{0%{opacity:0;filter:brightness(3)}50%{opacity:1;filter:brightness(2)}}
@@ -89,6 +89,7 @@ svg{display:block;width:100%;height:auto}
 #name{font-size:clamp(20px,4.2vw,34px)}
 #price{color:var(--vert);text-shadow:0 3px 0 #000;font-size:clamp(46px,11vw,80px)}
 #who{min-height:2.9em}
+@media(max-width:699px){#stage{grid-template-columns:minmax(0,1fr)}#info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 14px}#price{grid-row:1/3;grid-column:2;font-size:56px}#who{min-height:1.5em}}
 #bar{grid-column:1/-1;height:12px;background:#000}
 #bar i{display:block;height:100%;width:100%;background:var(--vert)}
 #panels{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -172,22 +173,22 @@ function newGame(P){
 }
 const localStart=()=>newGame(cfg.map(([n,t],i)=>({n,bot:t==='b',col:i,on:t!=='0'})).filter(x=>x.on));
 function openLot(){
-  S.n++;S.k=S.q[S.n];S.price=0;S.lead=-1;S.msg='';S.ph='bid';S.t=S.max=8000;
+  S.n++;S.k=S.q[S.n];S.price=0;S.lead=-1;S.msg='';S.ph='bid';S.t=S.max=15000;
   const left=20-S.n,share=Math.max(1,left/S.P.length);
-  S.bots=S.P.map(x=>({max:Math.min(x.m,Math.round(x.m/share*(obj(S.k)[1]/9)*rnd(.3,1.5))),at:rnd(1000,3200)}));
+  S.bots=S.P.map(x=>({max:Math.min(x.m,Math.round(x.m/share*(obj(S.k)[1]/9)*rnd(.3,1.5))),at:rnd(2500,6500)}));
   draw();
 }
 function bid(i,to){
   const x=S.P[i];
   if(!x||paused||S.ph!=='bid'||S.lead===i||!(to>S.price||(S.lead<0&&to===0))||to>x.m)return;
   S.price=to;S.lead=i;
-  S.t=S.max=S.P.some((y,j)=>j!==i&&y.m>to)?4500:1200;
+  S.t=S.max=S.P.some((y,j)=>j!==i&&y.m>to)?8000:3000;
   beep(420+to*35);draw();
 }
 function sell(){
   S.ph='sold';
-  if(S.lead<0){S.t=S.max=1400;S.msg='Personne n\'en veut, il repart.';beep(160,.25)}
-  else{const x=S.P[S.lead];x.m-=S.price;x.it.push([S.k,S.price]);S.t=S.max=2800;S.msg=`Adjugé ! Installé chez ${x.n}.`;beep(760,.3,'triangle')}
+  if(S.lead<0){S.t=S.max=2200;S.msg='Personne n\'en veut, il repart.';beep(160,.25)}
+  else{const x=S.P[S.lead];x.m-=S.price;x.it.push([S.k,S.price]);S.t=S.max=4000;S.msg=`Adjugé ! Installé chez ${x.n}.`;beep(760,.3,'triangle')}
   draw();
 }
 const worth=x=>x.it.reduce((a,[q])=>a+obj(q)[1],0);
@@ -407,10 +408,10 @@ setInterval(()=>{
   if(S.ph==='bid'){
     for(const i of shuf(S.P.map((_,i)=>i))){const b=S.bots[i];
       if(!S.P[i].bot||S.lead===i)continue;
-      if((b.at-=dt)<=0){b.at=rnd(700,2600);const to=S.lead<0?0:S.price+1;
+      if((b.at-=dt)<=0){b.at=rnd(1500,4800);const to=S.lead<0?0:S.price+1;
         if(to<=b.max){bid(i,S.lead>=0&&Math.random()<.25&&to<b.max?to+1:to);break}}}
     if(S.t<=0)sell();
-  }else if(S.ph==='sold'){if(S.t<=0)S.n<19?openLot():startVote()}
+  }else if(S.ph==='sold'){if(S.t<=0)S.n<19&&S.P.some(x=>x.m>0)?openLot():startVote()}
   else if(mode==='host'&&S.t<=0)tally();
 },80);
 
