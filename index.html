@@ -76,7 +76,7 @@ svg{display:block;width:100%;height:auto}
 <section id="lobby" hidden>
   <h1>Salle d'attente</h1>
   <div class="box"><label for="nom">Ton pseudo<input id="nom" maxlength="14" autocomplete="off" placeholder="Joueur"></label></div>
-  <div class="box" id="inv"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><input id="url" class="cache" readonly tabindex="-1" aria-label="Lien de la partie"><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
+  <div class="box" id="inv"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><button id="voir" hidden>Rien à coller ? Afficher le lien</button><input id="url" class="cache" readonly tabindex="-1" aria-label="Lien de la partie"><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
   <div class="box"><ul id="list"></ul><div id="botrow"><span>Robots en plus</span><span><button id="less" aria-label="Un robot en moins">−</button> <span id="nb">0</span> <button id="more" aria-label="Un robot en plus">+</button></span></div></div>
   <button class="go" id="go">Lancer</button>
   <p id="lwait">L'hôte va lancer la partie. 6 joueurs maximum.</p>
@@ -474,20 +474,27 @@ $('quit').onclick=()=>home();
 const lienJeu=()=>(location.protocol==='file:'?'https://josiafabien-sketch.github.io/maison-20-dollars/':location.href.split(/[?#]/)[0])+'#'+$('code').textContent.toLowerCase();
 const texte=()=>'Rejoins ma partie de La maison à 20 $ ! Touche le lien, mets ton pseudo et c\'est parti :';
 function invite(){
-  const u=lienJeu();$('url').value=u;$('url').classList.add('cache');$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
+  const u=lienJeu();$('url').value=u;$('url').classList.add('cache');$('voir').hidden=true;$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
   try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch{$('qrbox').hidden=true}
 }
 $('share').onclick=()=>{navigator.share({title:'La maison à 20 $',text:texte(),url:lienJeu()}).catch(()=>{})};
 const choisir=()=>{const f=$('url');f.focus({preventScroll:true});f.select();f.setSelectionRange(0,999)};
 $('url').onclick=choisir;
+let remet=0;
 $('copy').onclick=()=>{
-  // méthode compatible partout d'abord, dans le geste même
-  let ok=false;choisir();try{ok=document.execCommand('copy')}catch{}
-  const fini=()=>{$('url').blur();$('copy').textContent='Lien copié !'};
-  if(ok)return fini();
-  const rate=()=>{$('url').classList.remove('cache');choisir();$('copy').textContent='Appuie longtemps sur le lien'};
-  try{navigator.clipboard.writeText($('url').value).then(fini,rate)}catch{rate()}
+  const u=$('url').value||lienJeu(),dit=t=>{$('copy').textContent=t;clearTimeout(remet);remet=setTimeout(()=>{$('copy').textContent='Copier le lien'},2500);$('voir').hidden=false};
+  // les deux méthodes partent dans le même toucher ; on écrit nous-mêmes le texte dans le presse-papiers
+  let pr=null;try{pr=navigator.clipboard?.writeText(u)}catch{}
+  let ecrit=false;const met=ev=>{ev.clipboardData.setData('text/plain',u);ev.preventDefault();ecrit=true};
+  const s=document.createElement('span');s.textContent=u;s.style.cssText='position:fixed;top:40%;left:0;font-size:16px;color:transparent;white-space:pre;-webkit-user-select:text;user-select:text';document.body.append(s);
+  const g=getSelection(),z=document.createRange();z.selectNodeContents(s);g.removeAllRanges();g.addRange(z);
+  document.addEventListener('copy',met);let ok=false;try{ok=document.execCommand('copy')}catch{}
+  document.removeEventListener('copy',met);g.removeAllRanges();s.remove();
+  const rate=()=>{montre();dit('Copie bloquée')};
+  if(pr)pr.then(()=>dit('Lien copié !'),()=>ok&&ecrit?dit('Lien copié !'):rate());else ok&&ecrit?dit('Lien copié !'):rate();
 };
+const montre=()=>{$('url').classList.remove('cache');$('voir').hidden=true};
+$('voir').onclick=()=>{montre();choisir()};
 $('create').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz';enter(Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),true)};
 const joinIt=()=>{const v=$('codein').value.toLowerCase().replace(/[^a-z]/g,'');if(v.length!==4){$('err').textContent='Le code fait 4 lettres.';return}enter(v,false)};
 $('join').onclick=joinIt;$('codein').onkeydown=x=>{if(x.key==='Enter'&&room)joinIt()};
