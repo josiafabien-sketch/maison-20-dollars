@@ -24,6 +24,7 @@ svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #autre{display:none}.invite #hero,.invite #create,.invite #codein,.invite .box+.box{display:none}.invite #autre{display:block}.invite .two{grid-template-columns:1fr}.invite #join{background:var(--rouge);min-height:60px;font:400 24px "Lilita One",Impact,sans-serif}
 .btn{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#1fa855;color:#fff;text-decoration:none}
+#url.cache{position:fixed;top:0;left:0;max-width:1px;opacity:0;pointer-events:none}
 #url{width:100%;font-size:16px;-webkit-user-select:all;user-select:all}
 #qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#qr{background:#fff;border-radius:10px;overflow:hidden}#qr svg{display:block;width:100%;height:auto}
 </style>
@@ -49,7 +50,7 @@ svg{display:block;width:100%;height:auto}
 #qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#qr{background:#fff;border-radius:10px;overflow:hidden}#qr svg{display:block;width:100%;height:auto}
 </style>
 <section id="setup">
-  <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 0 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et dès que tout le monde est à 0 $, on vote pour la plus belle maison.</p></div>
+  <div><h1>La maison à 20 $</h1><p>20 objets de luxe, chacun part de 1 $. Surenchéris, ou laisse filer. Ce que tu gagnes s'installe chez toi, et dès que tout le monde est à 0 $, on vote pour la plus belle maison.</p></div>
   <div id="hero"></div>
   <div class="box">
     <h2 id="titreligne">Avec tes potes, chacun son téléphone</h2>
@@ -74,7 +75,8 @@ svg{display:block;width:100%;height:auto}
 </style>
 <section id="lobby" hidden>
   <h1>Salle d'attente</h1>
-  <div class="box"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><input id="url" readonly aria-label="Lien de la partie"><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
+  <div class="box"><label for="nom">Ton pseudo<input id="nom" maxlength="14" autocomplete="off" placeholder="Joueur"></label></div>
+  <div class="box" id="inv"><p>Code à donner à tes potes</p><div class="big" id="code"></div><button class="go" id="share">Envoyer le lien</button><div class="two"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Copier le lien</button></div><input id="url" class="cache" readonly tabindex="-1" aria-label="Lien de la partie"><div id="qrbox"><div id="qr"></div><p>À côté de toi ? Ils scannent avec l'appareil photo.</p></div></div>
   <div class="box"><ul id="list"></ul><div id="botrow"><span>Robots en plus</span><span><button id="less" aria-label="Un robot en moins">−</button> <span id="nb">0</span> <button id="more" aria-label="Un robot en plus">+</button></span></div></div>
   <button class="go" id="go">Lancer</button>
   <p id="lwait">L'hôte va lancer la partie. 6 joueurs maximum.</p>
@@ -83,8 +85,8 @@ svg{display:block;width:100%;height:auto}
 
 <style>
 #top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-#top h2{font-size:24px}
-#top div{display:flex;gap:8px}
+#top h2{font-size:22px;white-space:nowrap}
+#top div{display:flex;gap:6px}#top button{padding:4px 9px;font-size:15px}#top .off{opacity:.45;text-decoration:line-through}
 #stage{background:var(--carte);border:2px solid var(--trait);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 #lot{aspect-ratio:4/3;background:#000}
 #lot img{display:block;width:100%;height:100%;object-fit:contain}
@@ -113,7 +115,7 @@ svg{display:block;width:100%;height:auto}
 @media(min-width:760px){#panels.n3,#panels.n5,#panels.n6,#panels.on{grid-template-columns:repeat(3,minmax(0,1fr))}#panels.on.n2,#panels.on.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="game" hidden>
-  <div id="top"><h2 id="round"></h2><div><button id="snd">Son : oui</button><button id="pause">Pause</button></div></div>
+  <div id="top"><h2 id="round"></h2><div><button id="mus">Musique</button><button id="snd">Sons</button><button id="pause">Pause</button></div></div>
   <div id="stage"><div id="lot"></div><div id="info" aria-live="polite"><h3 id="name"></h3><div class="big" id="price"></div><div id="who"></div></div><div id="bar"><i id="fill"></i></div></div>
   <div id="panels"></div>
   <div id="mine" hidden></div>
@@ -154,7 +156,40 @@ if(!Array.isArray(cfg)||cfg.length!==6)cfg=[['Joueur 1','h'],['Joueur 2','h'],['
 let S={ph:'setup'},paused=false,son=true,ac;
 let mode='',lobby=null,room=null,me='',hostPeer='',bots=0,seq=0,keyOf={},seen={},sig='',offs=[];
 const key=(()=>{try{return sessionStorage.v20||(sessionStorage.v20=Math.random().toString(36).slice(2,10))}catch{return Math.random().toString(36).slice(2,10)}})();
-const beep=(f,d=.08,t='square')=>{if(!son)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+let zik=load('villa20zik',true),bus=null,pas=0,suite=0;
+const audio=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume()}catch{}return ac};
+const beep=(f,d=.08,t='square')=>{if(!son||!audio())return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+// ---------- musique lounge jouée en direct : accords, basse, petite mélodie, rythme doux
+const hz=n=>440*2**((n-69)/12);
+const ACC=[[57,60,64,67,71],[50,57,60,65,69],[55,59,62,65,69],[48,55,59,64,67]],BAS=[33,38,31,36],MEL=[69,72,74,76,79,81];
+function note(n,t,d,v,type,coupe){
+  const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type=type;o.frequency.value=hz(n);f.type='lowpass';f.frequency.value=coupe;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.06,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+d+.05);
+}
+let bruit=null;
+function souffle(t,v,d,freq){
+  if(!bruit){bruit=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const x=bruit.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruit;f.type='highpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+d);
+}
+function musique(){
+  if(!ac)return;
+  if(!bus){bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination)}
+  const joue=zik&&!!mode||zik&&S.ph!=='setup';
+  bus.gain.setTargetAtTime(joue?.5:0,ac.currentTime,.25);
+  if(!joue||ac.state!=='running')return;
+  const D=60/88/2;if(suite<ac.currentTime)suite=ac.currentTime+.08;
+  while(suite<ac.currentTime+1.4){
+    const k=pas%8,m=(pas/8|0)%4,t=suite+(pas%2?D*.16:0);
+    if(k===0)for(const n of ACC[m])note(n,t,D*7.6,.045,'triangle',900);
+    if(k===0||k===3||k===6)note(BAS[m]+(k===6?7:0),t,D*1.7,.2,'sine',400);
+    if((pas/32|0)%2&&Math.random()<.42||k===4&&Math.random()<.5)note(MEL[Math.random()*6|0],t,D*2.4,.05,'sine',2600);
+    if(k%4===0)note(26,t,.16,.26,'sine',160);
+    if(k%4===2)souffle(t,.05,.12,1800);
+    souffle(t,k%2?.012:.022,.04,7000);
+    pas++;suite+=D;
+  }
+}
+setInterval(musique,400);
 const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(beep,i*130,f,.25,'triangle'));
 
 // ---------- accueil
@@ -187,7 +222,7 @@ function openLot(){
 }
 function bid(i,to){
   const x=S.P[i];
-  if(!x||paused||S.ph!=='bid'||S.lead===i||!(to>S.price||(S.lead<0&&to===0))||to>x.m)return;
+  if(!x||paused||S.ph!=='bid'||S.lead===i||!(to>S.price)||to>x.m)return;
   S.price=to;S.lead=i;
   S.t=S.max=S.P.some((y,j)=>j!==i&&y.m>to)?8000:3000;
   beep(420+to*35);draw();
@@ -237,22 +272,22 @@ function draw(){
   if(S.ph==='vote'||S.ph==='end'){show();return board()}
   if(S.ph!=='bid'&&S.ph!=='sold')return;
   const it=obj(S.k),bd=S.ph==='bid',my=mine();
-  $('round').textContent=`Objet ${S.n+1} sur 20`;
+  $('round').textContent=`Objet ${S.n+1}/20`;
   const id=S.g+'.'+S.n;
   if(lotN!==id){lotN=id;$('lot').className='';$('lot').innerHTML=`<img src="${SRC('c'+S.k)}" alt="${esc(it[0])}">`;void $('lot').offsetWidth;$('lot').className='pop'}
-  $('name').textContent=it[0];$('price').textContent=S.price+' $';
-  $('who').textContent=paused?'En pause':S.msg||(S.lead<0?'Qui le prend ?':S.P[S.lead].n+' mène');
+  $('name').textContent=it[0];$('price').textContent=Math.max(1,S.price)+' $';
+  $('who').textContent=paused?'En pause':S.msg||(S.lead<0?'Mise de départ. Qui le prend ?':S.P[S.lead].n+' mène');
   $('pause').textContent=paused?'Reprendre':'Pause';$('pause').hidden=mode==='join';
   S.P.forEach((x,i)=>{
     $('p'+i).className='p'+(S.lead===i?' lead':'');$('m'+i).textContent=x.m+' $';
     const h=S.g+':'+x.it.map(o=>o[0]).join();
     if($('s'+i).dataset.h!==h){const first=!$('s'+i).dataset.h;$('s'+i).dataset.h=h;$('s'+i).innerHTML=scene(x.it,first?-1:x.it.at(-1)?.[0])}
     document.querySelectorAll(`#game [data-p="${i}"]`).forEach(b=>{
-      const a=+b.dataset.a,f=S.lead<0&&a===1,to=f?0:S.price+a;
-      b.textContent=f&&bd?'0 $':`+${a} $`;b.disabled=paused||!bd||S.lead===i||to>x.m;
+      const a=+b.dataset.a,f=S.lead<0,to=S.price+a;
+      b.textContent=f&&bd?`${a} $`:`+${a} $`;b.disabled=paused||!bd||S.lead===i||to>x.m;
     });
   });
-  if(my>=0){$('mm').textContent=S.P[my].m+' $';$('mst').textContent=!bd?'Prochain objet…':S.lead===my?'Tu mènes à '+S.price+' $':S.lead<0?'Il est à 0 $':S.P[my].m>S.price?'Monte à '+(S.price+1)+' $ ou laisse':'Trop cher pour toi'}
+  if(my>=0){$('mm').textContent=S.P[my].m+' $';$('mst').textContent=!bd?'Prochain objet…':S.lead===my?'Tu mènes à '+S.price+' $':S.lead<0?(S.P[my].m>0?'Départ à 1 $':'Tu n\'as plus d\'argent'):S.P[my].m>S.price?'Monte à '+(S.price+1)+' $ ou laisse':'Trop cher pour toi'}
 }
 function board(){
   const my=mine(),end=S.ph==='end',voter=mode?my:S.turn,can=!end&&voter>=0&&S.P[voter].v<0;
@@ -335,14 +370,14 @@ function leave(){
 }
 async function enter(code,asHost){
   if(!room)return;
-  save('villa20nom',myName());$('err').textContent='Connexion…';$('create').disabled=$('join').disabled=true;
+  save('villa20nom',myName());$('err').textContent=asHost?'Connexion…':'On te fait entrer dans la partie…';$('create').disabled=$('join').disabled=true;
   try{
     const L=await room.join(code,asHost);
     lobby=L;mode=asHost?'host':'join';S={ph:'lobby'};keyOf={};
     if(asHost)send();else await L.presence({n:myName(),k:key});
     offs.push(L.onPeers(onRoom,()=>home('Connexion perdue. Réessaie.')));
     if(!asHost)offs.t=setTimeout(()=>{if(!hostPeer)home('Aucune partie avec ce code. Vérifie-le avec l\'hôte.')},8000);
-    $('code').textContent=code.toUpperCase();if(asHost)invite();$('err').textContent='';show();drawLobby();
+    $('code').textContent=code.toUpperCase();if(asHost)invite();$('err').textContent='';$('nom').value=$('pseudo').value;$('inv').hidden=!asHost;show();drawLobby();
   }catch(x){home('Impossible de rejoindre : '+(x?.message||'réessaie dans un instant.'))}
   $('create').disabled=$('join').disabled=!room;
 }
@@ -357,7 +392,7 @@ function hostStart(){
 // une action du joueur : envoyée à l'hôte, ou appliquée directement
 function act(i,a){
   const x=S.P?.[i];if(!x)return;
-  const to=S.lead<0&&a===1?0:S.price+a;
+  const to=S.price+a;
   if(mode==='join'){if(S.ph==='bid'&&!paused&&S.lead!==i&&to<=x.m)lobby.presence({b:{g:S.g,n:S.n,to,q:Date.now()*10+(++seq%10)}}).catch(()=>{})}
   else bid(i,to);
 }
@@ -422,7 +457,7 @@ setInterval(()=>{
   if(S.ph==='bid'){
     for(const i of shuf(S.P.map((_,i)=>i))){const b=S.bots[i];
       if(!S.P[i].bot||S.lead===i)continue;
-      if((b.at-=dt)<=0){b.at=rnd(1500,4800);const to=S.lead<0?0:S.price+1;
+      if((b.at-=dt)<=0){b.at=rnd(1500,4800);const to=S.price+1;
         if(to<=b.max){bid(i,S.lead>=0&&Math.random()<.25&&to<b.max?to+1:to);break}}}
     if(S.t<=0)sell();
   }else if(S.ph==='sold'){if(S.t<=0)S.n<19&&S.P.some(x=>x.m>0)?openLot():startVote()}
@@ -434,11 +469,12 @@ $('rows').addEventListener('input',()=>{read();check()});
 $('start').onclick=()=>{read();localStart()};
 $('again').onclick=()=>mode==='host'?hostStart():localStart();
 $('change').onclick=()=>home();
+$('nom').oninput=()=>{$('pseudo').value=$('nom').value;save('villa20nom',myName());if(mode==='host')send();else lobby?.presence({n:myName()}).catch(()=>{});drawLobby()};
 $('quit').onclick=()=>home();
 const lienJeu=()=>(location.protocol==='file:'?'https://josiafabien-sketch.github.io/maison-20-dollars/':location.href.split(/[?#]/)[0])+'#'+$('code').textContent.toLowerCase();
 const texte=()=>'Rejoins ma partie de La maison à 20 $ ! Touche le lien, mets ton pseudo et c\'est parti :';
 function invite(){
-  const u=lienJeu();$('url').value=u;$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
+  const u=lienJeu();$('url').value=u;$('url').classList.add('cache');$('wa').href='https://wa.me/?text='+encodeURIComponent(texte()+' '+u);$('copy').textContent='Copier le lien';$('share').hidden=!navigator.share;
   try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch{$('qrbox').hidden=true}
 }
 $('share').onclick=()=>{navigator.share({title:'La maison à 20 $',text:texte(),url:lienJeu()}).catch(()=>{})};
@@ -449,7 +485,7 @@ $('copy').onclick=()=>{
   let ok=false;choisir();try{ok=document.execCommand('copy')}catch{}
   const fini=()=>{$('url').blur();$('copy').textContent='Lien copié !'};
   if(ok)return fini();
-  const rate=()=>{choisir();$('copy').textContent='Appuie longtemps sur le lien'};
+  const rate=()=>{$('url').classList.remove('cache');choisir();$('copy').textContent='Appuie longtemps sur le lien'};
   try{navigator.clipboard.writeText($('url').value).then(fini,rate)}catch{rate()}
 };
 $('create').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz';enter(Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),true)};
@@ -459,7 +495,13 @@ $('less').onclick=()=>{bots=Math.max(0,bots-1);send();drawLobby()};
 $('more').onclick=()=>{bots++;send();drawLobby()};
 $('go').onclick=hostStart;
 $('pause').onclick=()=>{paused=!paused;draw()};
-$('snd').onclick=()=>{son=!son;$('snd').textContent='Son : '+(son?'oui':'non')};
+const boutons=()=>{for(const[i,v]of[['snd',son],['mus',zik]]){$(i).setAttribute('aria-pressed',v);$(i).classList.toggle('off',!v)}};
+$('snd').onclick=()=>{son=!son;boutons()};
+$('mus').onclick=()=>{zik=!zik;save('villa20zik',zik);boutons();musique()};
+boutons();
+// iPhone : le son ne démarre que sur un toucher
+addEventListener('pointerup',()=>{audio();musique()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 $('game').addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled)act(+b.dataset.p,+b.dataset.a)});
 $('game').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&ev.detail===0)act(+b.dataset.p,+b.dataset.a)});
 $('rank').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(b)castVote(+b.dataset.v)});
@@ -474,8 +516,10 @@ rows();show();
 room=window.Peer?{join:netJoin}:null;
 $('create').disabled=$('join').disabled=!room;$('err').textContent=room?'':'Le jeu en ligne n\'a pas chargé. Recharge la page avec internet.';
 const lien=/^#([a-z]{4})$/i.exec(location.hash);const viaLien=c=>{$('codein').value=c.toUpperCase();$('setup').classList.add('invite');$('join').textContent='Rejoindre la partie';$('titreligne').textContent='On t\'attend dans la partie !'};
-if(lien)viaLien(lien[1]);
-addEventListener('hashchange',()=>{const x=/^#([a-z]{4})$/i.exec(location.hash);if(x&&S.ph==='setup')viaLien(x[1])});
+// lien d'invitation : on entre tout de suite, le pseudo se change dans la salle
+const auto=c=>{viaLien(c);if(!$('pseudo').value.trim())$('pseudo').value='Pote '+(10+Math.random()*90|0);if(room)enter(c.toLowerCase(),false)};
+if(lien)auto(lien[1]);
+addEventListener('hashchange',()=>{const x=/^#([a-z]{4})$/i.exec(location.hash);if(x&&S.ph==='setup')auto(x[1])});
 $('autre').onclick=()=>{$('setup').classList.remove('invite');$('codein').value='';$('join').textContent='Rejoindre';$('titreligne').textContent='Avec tes potes, chacun son téléphone';try{history.replaceState(null,'',location.pathname)}catch{}};
 }
 </script>
